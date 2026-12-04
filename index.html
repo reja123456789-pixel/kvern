@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Password page for the published draft. Until the password is entered the page stays blank:
+   the rest of this file is swallowed by a hidden <plaintext> element, so none of it loads or runs. */
+(function () {
+  var FLAG = "kvern-unlocked", HASH = "6161b2838ffa6ce17b84db3b45b4f8437855ecf43e75de2d1ad0008eaae91aa0";
+  try { if (localStorage.getItem(FLAG) === HASH) return; } catch (e) {}
+  document.write('<plaintext hidden style="display:none">');
+  document.addEventListener("DOMContentLoaded", function () {
+    document.title = "Kvern";
+    var css = document.createElement("style");
+    css.textContent =
+      "html,body{margin:0;min-height:100%;background:#0a0b0d;color:#eceef1}" +
+      "body{min-height:100vh;display:grid;place-items:center;font:400 15px/1.5 'Segoe UI',system-ui,sans-serif}" +
+      ".gate{display:grid;grid-template-columns:1fr auto;gap:8px;width:min(280px,calc(100vw - 48px))}" +
+      ".gate input{height:48px;box-sizing:border-box;border-radius:999px;border:1px solid #262a31;background:#121419;color:#eceef1;" +
+        "padding:0 20px;font:500 18px/1 ui-monospace,Consolas,monospace;letter-spacing:.3em;min-width:0}" +
+      ".gate input::placeholder{color:#5b616b;letter-spacing:.14em;font-size:12px;text-transform:uppercase}" +
+      ".gate input:focus,.gate button:focus-visible{outline:2px solid #b8c4d2;outline-offset:3px}" +
+      ".gate button{width:48px;height:48px;border-radius:50%;border:0;background:#eceef1;color:#0a0b0d;font:600 18px/1 system-ui,sans-serif;cursor:pointer}" +
+      ".gate button:hover{background:#b8c4d2}" +
+      ".gate p{grid-column:1/-1;margin:4px 0 0;min-height:1.5em;text-align:center;font:400 12px/1.5 ui-monospace,Consolas,monospace;color:#e8a0a0}";
+    document.head.appendChild(css);
+    var form = document.createElement("form");
+    form.className = "gate";
+    form.setAttribute("autocomplete", "off");
+    form.innerHTML = '<input type="password" inputmode="numeric" autocomplete="current-password" placeholder="Password" aria-label="Password" required>' +
+      '<button type="submit" aria-label="Enter">&rarr;</button><p role="alert"></p>';
+    document.body.insertBefore(form, document.body.firstChild);
+    var pw = form.querySelector("input"), msg = form.querySelector("p");
+    pw.focus();
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw.value)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        if (hex === HASH) { try { localStorage.setItem(FLAG, HASH); } catch (e) {} location.reload(); }
+        else { msg.textContent = "Wrong password"; pw.select(); }
+      });
+    });
+  });
+})();
+</script>
+<meta name="robots" content="noindex, nofollow">
+<title>Kvern Liquid Metal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%230a0b0d'/%3E%3Cg fill='%23eceef1' transform='rotate(-15 60 60) translate(-4 0)'%3E%3Cpath d='M18 65 A42 42 0 0 0 102 65 Z'/%3E%3Cpath d='M18 55 A42 42 0 0 1 102 55 Z' transform='translate(9 0)'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a liquid-chrome hero carrying the wordmark, then quiet graphite bands with
+   hairline rules, technical line drawings and mono spec text. One look, dark only. */
+:root {
+  --void: #0a0b0d;        /* page ground, a cold near-black */
+  --plate: #121419;       /* raised bands */
+  --line: #262a31;        /* hairlines */
+  --fg: #eceef1;
+  --muted: #8b929c;
+  --steel: #b8c4d2;       /* accent: cool brushed steel */
+  --glass: rgba(10, 11, 13, .76);
+  --glass-line: rgba(255, 255, 255, .14);
+  --display: "Syncopate", "Michroma", "Arial Black", sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --gutter-l: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px));
+  --gutter-r: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--void); }
+body { margin: 0; background: var(--void); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--void); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1280px; margin-inline: auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.eyebrow { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h2 { font: 700 clamp(1.5rem, 3.2vw, 2.4rem)/1.1 var(--display); letter-spacing: -.01em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+/* ── hero ─────────────────────────────────────────── */
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(620px, 94svh, 940px);
+  display: flex; flex-direction: column; background: transparent; }
+.hero canvas, .hero .fallback { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
+.hero .fallback { inset: -20%; width: auto; height: auto; filter: blur(18px);
+  background: linear-gradient(160deg, #f4f5f7 0%, #9da1a8 22%, #fdfdfd 38%, #2b2c30 52%, #c7cad0 66%, #5d6067 84%, #eef0f3 100%);
+  background-size: 160% 160%; animation: flow 14s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+@keyframes flow { from { background-position: 0 0; } to { background-position: 100% 100%; } }
+/* scrims: darken the metal behind the nav (top) and behind the wordmark and panels (bottom) */
+.hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 150px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(10, 11, 13, .62), transparent); }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 68%; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(10, 11, 13, .5) 30%, rgba(10, 11, 13, .78) 68%, var(--void)); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 22px;
+  color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
+.brand { font: 700 15px/1 var(--display); letter-spacing: .08em; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.brand .mark { width: 1.9em; height: 1.9em; flex: none; }
+.top .mark { filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .5)); }
+.nav { display: flex; gap: 28px; font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.nav a { text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent; }
+.nav a:hover { border-bottom-color: currentColor; }
+.menu-btn { display: none; background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px;
+  font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 9px 14px; cursor: pointer; }
+.drawer { position: absolute; z-index: 5; top: 64px; left: var(--gutter-l); right: var(--gutter-r);
+  background: var(--glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--glass-line); border-radius: 14px; padding: 8px; display: grid; }
+.drawer a { padding: 14px 12px; text-decoration: none; font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.drawer a + a { border-top: 1px solid var(--glass-line); }
+
+.hero > .wrap { width: 100%; }
+.hero-body { margin-top: auto; display: grid; gap: clamp(14px, 2vw, 22px); padding-bottom: clamp(20px, 3vw, 40px); }
+.hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.glass { background: var(--glass); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--glass-line); border-radius: 18px; }
+.glass .eyebrow { color: #d2d7de; }
+.pitch { max-width: 440px; padding: 22px 24px; display: grid; gap: 14px; }
+.pitch p { font-size: 16px; font-weight: 500; color: #f2f4f6; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; text-decoration: none;
+  font: 600 13px/1 var(--body); letter-spacing: .02em; border: 1px solid var(--fg); transition: background .2s, color .2s; }
+.btn.solid { background: var(--fg); color: var(--void); }
+.btn.solid:hover { background: var(--steel); border-color: var(--steel); }
+.btn.ghost { color: var(--fg); border-color: rgba(255, 255, 255, .6); }
+.btn.ghost:hover { border-color: var(--fg); }
+.btn .arrow { font-family: var(--mono); }
+
+.finishes { padding: 16px 18px; display: grid; gap: 12px; }
+.finishes .eyebrow { color: #e4e7eb; display: flex; justify-content: space-between; gap: 16px; }
+.finishes output { color: var(--fg); }
+.chips { display: flex; gap: 10px; }
+.chip { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; position: relative;
+  background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.chip::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid transparent; transition: border-color .2s; }
+.chip[aria-checked="true"]::after { border-color: var(--fg); }
+
+.wordmark { margin: 0; color: #f4f6f8; text-shadow: 0 2px 28px rgba(0, 0, 0, .5); font: 700 clamp(2rem, 9.4vw, 11rem)/.86 var(--display);
+  letter-spacing: -.02em; white-space: nowrap; text-transform: uppercase; padding-bottom: 0; }
+
+/* Split wordmark: the letters are cut at mid-height and the top half turns a little, like the lid. */
+.wordmark { position: relative; }
+.wordmark span { display: inline-block; }
+.wm-bottom { clip-path: inset(var(--split-bottom, 52%) -2% -10% -2%); }
+.wm-top { position: absolute; left: 0; top: 0; transform: translateX(.06em);
+  clip-path: inset(-10% -2% calc(100% - var(--split-top, 47%)) -2%); }
+
+/* ── featured: Kvern Levis in 3D ───────────────────────── */
+.band { padding-block: clamp(64px, 10vw, 128px); }
+.lite { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.viewer { position: relative; aspect-ratio: 1 / 1; max-width: 100%;
+  background: radial-gradient(closest-side at 50% 58%, #1c2027, transparent 78%); }
+.viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.viewer canvas:active { cursor: grabbing; }
+.viewer .hint, .viewer .dim { position: absolute; font: 400 11px/1.5 var(--mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.viewer .hint { left: 0; bottom: 0; }
+.viewer .dim { right: 0; top: 0; text-align: right; }
+.viewer .loading { position: absolute; inset: 0; display: grid; place-items: center; font: 400 12px var(--mono); color: var(--muted); }
+.lite-copy { display: grid; gap: 22px; min-width: 0; }
+.lite-copy p { color: #c2c7ce; max-width: 46ch; }
+.price-line { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.price-line strong { font: 700 clamp(1.6rem, 3vw, 2.2rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+.price-line span { font: 400 12px/1.4 var(--mono); color: var(--muted); letter-spacing: .06em; }
+.specs { display: grid; grid-template-columns: auto 1fr; margin: 0; border-top: 1px solid var(--line); font: 400 13px/1 var(--mono); }
+.specs dt, .specs dd { padding: 13px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.specs dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; padding-right: 24px; }
+.specs dd { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── collection ─────────────────────────────────────── */
+.collection { background: var(--plate); border-block: 1px solid var(--line); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: clamp(32px, 5vw, 56px); }
+.head p { color: var(--muted); max-width: 42ch; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.card { background: var(--plate); padding: 24px; display: grid; gap: 18px; align-content: start; text-decoration: none; transition: background .25s; }
+a.card:hover { background: #171a20; }
+.card svg { width: 100%; height: auto; display: block; }
+.card svg .body { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+.card svg .thin { fill: none; stroke: var(--muted); stroke-width: .8; }
+.card svg .cl { fill: none; stroke: var(--muted); stroke-width: .7; stroke-dasharray: 6 3 1 3; }
+.card svg .drag { fill: var(--plate); stroke: var(--fg); stroke-width: 1.2; stroke-linejoin: round; }
+a.card:hover svg .drag { fill: #171a20; }
+.card svg text { fill: var(--muted); font: 400 9px var(--mono); letter-spacing: .06em; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; }
+.pill { font: 500 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.live { color: var(--void); background: var(--steel); border-color: var(--steel); }
+.card h3 { font: 700 15px/1.2 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 0; }
+.card p { color: var(--muted); font-size: 14px; }
+.card .meta { font: 400 12px/1.5 var(--mono); color: var(--fg); display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; font-variant-numeric: tabular-nums; }
+
+/* ── material ──────────────────────────────────────── */
+.material h2 { max-width: 18ch; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin-top: clamp(32px, 5vw, 56px); }
+.fact { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 20px; align-content: start; }
+.fact b { font: 500 clamp(1.4rem, 2.6vw, 2rem)/1 var(--mono); letter-spacing: -.02em; color: var(--steel); }
+.fact p { color: #c2c7ce; font-size: 15px; max-width: 36ch; }
+
+/* ── news + footer ─────────────────────────────────── */
+.signup { border-top: 1px solid var(--line); }
+.signup .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+.signup form { display: flex; gap: 8px; flex: 1 1 340px; max-width: 480px; }
+.signup input { flex: 1; min-width: 0; background: transparent; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 12px 18px; font: 400 14px var(--body); }
+.signup input::placeholder { color: var(--muted); }
+.signup button { font: 600 13px/1 var(--body); background: var(--fg); color: var(--void); border: 0; border-radius: 999px; padding: 0 20px; cursor: pointer; }
+.signup .status { flex-basis: 100%; font: 400 12px var(--mono); color: var(--steel); min-height: 1em; }
+footer { border-top: 1px solid var(--line); padding-block: 40px; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+footer .wrap { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+footer h4 { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+footer nav { display: grid; gap: 8px; font-size: 14px; }
+footer nav a { text-decoration: none; color: #c2c7ce; }
+footer nav a:hover { color: var(--fg); }
+footer .legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font: 400 11px/1.5 var(--mono); color: var(--muted); letter-spacing: .06em; border-top: 1px solid var(--line); padding-top: 20px; }
+
+@media (max-width: 860px) {
+  .lite, .facts { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  footer .wrap { grid-template-columns: 1fr 1fr; }
+  footer .wrap > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .nav { display: none; }
+  .menu-btn { display: inline-block; }
+  .hero { min-height: clamp(600px, 92svh, 760px); }
+  .pitch, .finishes { max-width: none; width: 100%; }
+  .viewer { width: min(100%, 440px); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hero .fallback { animation: none; } .btn, .chip::after, .card { transition: none; } }
+/* ── ambient metal: full strength in the hero, then a faint background behind the whole page (see fadeMetal) ── */
+:root { --ambient: 1; }
+body { background: transparent; }
+#metal { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; opacity: var(--ambient); pointer-events: none; display: block; }
+.hero .fallback { opacity: var(--ambient); }
+.collection { background: rgba(18, 20, 25, .55); }
+.card { background: rgba(18, 20, 25, .6); }
+a.card:hover { background: rgba(23, 26, 32, .8); }
+.card svg .drag { fill: #121419; }
+/* no hard edge: the bottom scrim darkens behind the wordmark and panels, then thins out again,
+   so the hero's lower edge sits on the same metal as the section below */
+.hero::after { height: 78%; background: linear-gradient(to bottom, transparent 0%, rgba(10, 11, 13, .5) 22%,
+  rgba(10, 11, 13, .74) 52%, rgba(10, 11, 13, .74) 72%, rgba(10, 11, 13, .35) 90%, transparent 100%); }
+</style>
+
+<canvas id="metal" aria-hidden="true"></canvas>
+<header class="hero" id="hero">
+  <div class="fallback" hidden></div>
+
+  <div class="wrap top">
+    <a class="brand" href="#hero" aria-label="Kvern home"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><g fill="currentColor" transform="rotate(-15 60 60) translate(-4 0)"><path d="M20 63 A40 40 0 0 0 100 63 Z"/><path d="M20 57 A40 40 0 0 1 100 57 Z" transform="translate(8 0)"/></g></svg>KVERN</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#collection">Collection</a>
+      <a href="configurator.html">Configurator</a>
+      <a href="#material">Material</a>
+      <a href="#contact">Contact</a>
+      <a href="configurator.html">Cart 0</a>
+    </nav>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="#collection">Collection</a>
+    <a href="configurator.html">Configurator</a>
+    <a href="#material">Material</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="wrap hero-body">
+    <h1 class="wordmark" id="wordmark"><span class="wm-bottom" id="wordmark-text">Kvern</span><span class="wm-top" aria-hidden="true">Kvern</span></h1>
+    <div class="hero-row">
+      <div class="glass pitch">
+        <span class="eyebrow">Precision grinders · AISI 304 stainless</span>
+        <p>Two machined halves that grind face to face. Turned from solid steel, finished bare or coloured with PVD.</p>
+        <div class="ctas">
+          <a class="btn solid" href="configurator.html">Configure yours <span class="arrow">→</span></a>
+          <a class="btn ghost" href="#collection">Collection</a>
+        </div>
+      </div>
+      <div class="glass finishes">
+        <span class="eyebrow">Finish <output id="finish-name">Brushed stainless</output></span>
+        <div class="chips" id="chips" role="radiogroup" aria-label="Preview a finish on the surface"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" aria-labelledby="lite-title">
+    <div class="wrap lite">
+      <div class="viewer" id="viewer" aria-label="3D model of the Kvern Levis. Drag to rotate.">
+        <canvas id="lite3d"></canvas>
+        <div class="loading" id="loading">Loading model…</div>
+        <span class="dim">Ø 73.4 mm<br>H 18.5 mm</span>
+        <span class="hint">Drag to rotate</span>
+      </div>
+      <div class="lite-copy">
+        <span class="eyebrow">Available now · 75 series</span>
+        <h2 id="lite-title">Kvern Levis</h2>
+        <p>Turn the lid against the base and the plates do the work. 120 g, small enough for a jacket pocket. Pick a finish above and the model follows.</p>
+        <div class="price-line"><strong id="lite-price">€65</strong><span id="lite-finish">Brushed stainless · incl. VAT</span></div>
+        <dl class="specs">
+          <dt>Diameter</dt><dd>73.4 mm</dd>
+          <dt>Height</dt><dd>18.5 mm</dd>
+          <dt>Weight</dt><dd>120 g</dd>
+          <dt>Finishes</dt><dd>7</dd>
+          <dt>In the box</dt><dd>Grinder, bag, 2 straws, 2 spatulas</dd>
+        </dl>
+        <div class="ctas"><a class="btn solid" href="configurator.html">Open configurator <span class="arrow">→</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band collection" id="collection" aria-labelledby="col-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="col-title">Collection</h2>
+        <p>Six grinders, each drawn in CAD and named in Latin.</p>
+      </div>
+      <div class="cards">
+        <a class="card" href="configurator.html">
+          <div class="card-top"><span class="pill live">Available</span><span class="eyebrow">Lat. light</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing, 73.4 mm wide and 18.5 mm high">
+            <line class="cl" x1="120" y1="56" x2="120" y2="114"/>
+            <line class="thin" x1="42.9" y1="60" x2="42.9" y2="40"/><line class="thin" x1="197.1" y1="60" x2="197.1" y2="40"/>
+            <line class="thin" x1="42.9" y1="44" x2="197.1" y2="44"/>
+            <text x="120" y="38" text-anchor="middle">Ø 73.4</text>
+            <rect class="body" x="42.9" y="64" width="154.2" height="18" rx="2"/>
+            <rect class="body" x="42.9" y="82.8" width="154.2" height="20.1" rx="2"/>
+            <line class="thin" x1="200" y1="64" x2="216" y2="64"/><line class="thin" x1="200" y1="102.9" x2="216" y2="102.9"/>
+            <line class="thin" x1="212" y1="64" x2="212" y2="102.9"/>
+            <text x="218" y="86.5">18.5</text>
+          </svg>
+          <h3>Levis</h3>
+          <p>Pocket grinder in seven finishes, from bare brushed steel to oil-slick PVD.</p>
+          <div class="meta"><span>Ø 73.4 · 120 g</span><span>from €65</span></div>
+        </a>
+        <article class="card">
+          <div class="card-top"><span class="pill">In development</span><span class="eyebrow">Lat. lathe</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing, 80 mm wide">
+            <line class="cl" x1="125" y1="62" x2="125" y2="106"/>
+            <line class="thin" x1="49" y1="72" x2="49" y2="40"/><line class="thin" x1="201" y1="72" x2="201" y2="40"/>
+            <line class="thin" x1="49" y1="44" x2="201" y2="44"/>
+            <text x="125" y="38" text-anchor="middle">Ø 80</text>
+            <rect class="body" x="49" y="76" width="152" height="8" rx="1.5"/>
+            <rect class="body" x="49" y="84.6" width="152" height="11" rx="1.5"/>
+            <line class="thin" x1="49" y1="88.3" x2="201" y2="88.3"/><line class="thin" x1="49" y1="91.9" x2="201" y2="91.9"/>
+          </svg>
+          <h3>Tornus</h3>
+          <p>An 80 mm disc grinder in two turned parts. Round, hex or knurled head.</p>
+          <div class="meta"><span>Ø 80 · 235 g</span><span>Round · Hex · Knurl</span></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="pill">At launch</span><span class="eyebrow">Lat. salt cellar</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing of a low disc over a shallow chamber">
+            <line class="cl" x1="125" y1="58" x2="125" y2="114"/>
+            <path class="body" d="M62 80 h126 a2 2 0 0 1 2 2 v4 h-130 v-4 a2 2 0 0 1 2-2 z"/>
+            <path class="body" d="M54 86.6 h142 v3 h-6 v12 a3 3 0 0 1-3 3 h-124 a3 3 0 0 1-3-3 v-12 h-6 z"/>
+            <line class="thin" x1="192" y1="83" x2="214" y2="66"/><text x="216" y="66">Disc</text>
+            <line class="thin" x1="60" y1="98" x2="40" y2="112"/><text x="38" y="122" text-anchor="end">Chamber</text>
+          </svg>
+          <h3>Salinum</h3>
+          <p>Salt grinder. A low brushed disc over a shallow chamber; the narrow lip gives your fingertips an edge.</p>
+          <div class="meta"><span>2 parts · INOX</span><span>€180</span></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="pill">Prototype</span><span class="eyebrow">Lat. hour</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing of a twelve-sided grinder in two parts">
+            <line class="cl" x1="125" y1="54" x2="125" y2="108"/>
+            <rect class="body" x="50" y="62" width="150" height="15" rx="1.5"/>
+            <rect class="body" x="60" y="77" width="130" height="5"/>
+            <rect class="body" x="50" y="83" width="150" height="17" rx="1.5"/>
+            <g class="thin"><line x1="70.1" y1="62" x2="70.1" y2="77"/><line x1="104.9" y1="62" x2="104.9" y2="77"/><line x1="145.1" y1="62" x2="145.1" y2="77"/><line x1="179.9" y1="62" x2="179.9" y2="77"/>
+            <line x1="70.1" y1="83" x2="70.1" y2="100"/><line x1="104.9" y1="83" x2="104.9" y2="100"/><line x1="145.1" y1="83" x2="145.1" y2="100"/><line x1="179.9" y1="83" x2="179.9" y2="100"/></g>
+            <text x="125" y="46" text-anchor="middle">12 × 30°</text>
+          </svg>
+          <h3>Hora</h3>
+          <p>Twelve flat facets, like the hours on a dial. Two parts screw together on a fine thread.</p>
+          <div class="meta"><span>12 facets · 2 parts</span><span>GND 2.0</span></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="pill">Prototype</span><span class="eyebrow">Lat. of glass</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing, a 99 mm steel ring holding two glass plates">
+            <line class="cl" x1="125" y1="58" x2="125" y2="100"/>
+            <line class="thin" x1="50.75" y1="66" x2="50.75" y2="40"/><line class="thin" x1="199.25" y1="66" x2="199.25" y2="40"/>
+            <line class="thin" x1="50.75" y1="44" x2="199.25" y2="44"/>
+            <text x="125" y="38" text-anchor="middle">Ø 99</text>
+            <rect class="body" x="50.75" y="70" width="148.5" height="18" rx="4"/>
+            <g class="cl"><line x1="61" y1="74.5" x2="189" y2="74.5"/><line x1="61" y1="78.5" x2="189" y2="78.5"/><line x1="58" y1="80" x2="192" y2="80"/><line x1="58" y1="84.5" x2="192" y2="84.5"/></g>
+            <line class="thin" x1="186" y1="80" x2="210" y2="104"/><text x="166" y="114">Glass × 2</text>
+          </svg>
+          <h3>Vitrea</h3>
+          <p>Two glass plates, Ø 85 and Ø 89 mm, grind face to face inside a turned steel ring.</p>
+          <div class="meta"><span>Ø 99 · 12 mm</span><span>GND Morph</span></div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="pill">Concept</span><span class="eyebrow">Lat. dragon</span></div>
+          <svg viewBox="0 0 250 140" role="img" aria-label="Side view drawing of a 40 mm grinder with a dragon coiled around it">
+            <rect class="body" x="85" y="40" width="80" height="80" rx="2"/>
+            <g class="thin"><line x1="85" y1="54" x2="165" y2="54"/><line x1="85" y1="78" x2="165" y2="78"/><line x1="85" y1="100" x2="165" y2="100"/></g>
+            <path class="drag" d="M78 113 C108 109 140 101 172 92 L172 85 C140 94 108 102 78 106 Z"/>
+            <path class="drag" d="M78 85 C108 81 140 73 172 64 L172 57 C140 66 108 74 78 78 Z"/>
+            <path class="drag" d="M166 59 C176 50 172 42 160 39 L162 34 C178 38 184 52 172 63 Z"/>
+            <path class="drag" d="M162 36 C150 30 128 30 116 36 L112 40 L160 40 Z"/>
+            <g class="thin"><line x1="128" y1="32" x2="118" y2="24"/><line x1="134" y1="31" x2="128" y2="22"/></g>
+            <line class="thin" x1="180" y1="40" x2="196" y2="40"/><line class="thin" x1="180" y1="120" x2="196" y2="120"/>
+            <line class="thin" x1="192" y1="40" x2="192" y2="120"/><text x="198" y="83.5">40</text>
+          </svg>
+          <h3>Draco</h3>
+          <p>A 40 mm four-part grinder with a dragon coiled twice around it. The head rests on the lid and turns with it.</p>
+          <div class="meta"><span>Ø 40 · 220 g</span><span>Cast · SS316</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band material" id="material" aria-labelledby="mat-title">
+    <div class="wrap">
+      <span class="eyebrow">Material</span>
+      <h2 id="mat-title" style="margin-top:14px">Turned on a lathe. Coloured in a vacuum.</h2>
+      <div class="facts">
+        <div class="fact"><b>AISI 304</b><p>Austenitic stainless steel, approved for food contact. It does not rust and leaves no taste.</p></div>
+        <div class="fact"><b>PVD</b><p>The colour is a ceramic layer a few microns thick, bonded to the steel in a vacuum chamber. There is no paint to chip.</p></div>
+        <div class="fact"><b>CNC</b><p>Both halves are turned from solid bar, then lathe-brushed so the grain runs in rings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band signup" id="contact" aria-labelledby="news-title">
+    <div class="wrap">
+      <div style="display:grid;gap:10px">
+        <h2 id="news-title">Launch list</h2>
+        <p style="color:var(--muted)">One email when the shop opens. Nothing else.</p>
+      </div>
+      <form id="signup" novalidate>
+        <label for="email" class="eyebrow" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <button type="submit">Notify me</button>
+      </form>
+      <p class="status" id="signup-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="brand" href="#hero" aria-label="Kvern home"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><g fill="currentColor" transform="rotate(-15 60 60) translate(-4 0)"><path d="M20 63 A40 40 0 0 0 100 63 Z"/><path d="M20 57 A40 40 0 0 1 100 57 Z" transform="translate(8 0)"/></g></svg>KVERN</a><p class="eyebrow" style="margin-top:14px">Precision grinders</p></div>
+    <div><h4>Shop</h4><nav aria-label="Shop"><a href="configurator.html">Levis</a><a href="#collection">Tornus</a><a href="#collection">Salinum</a><a href="#collection">Hora</a><a href="#collection">Vitrea</a><a href="#collection">Draco</a></nav></div>
+    <div><h4>Company</h4><nav aria-label="Company"><a href="#material">Material</a><a href="#contact">Wholesale</a><a href="#contact">Affiliates</a></nav></div>
+    <div><h4>Support</h4><nav aria-label="Support"><a href="#contact">Shipping</a><a href="#contact">Returns</a><a href="#contact">Warranty</a></nav></div>
+    <div class="legal"><span>© 2026 Kvern</span><span>Concept draft for team review. Prices and dates are examples.</span></div>
+  </div>
+</footer>
+
+<script>
+// Finishes shared by the hero surface and the 3D model (same set as the configurator).
+const FINISHES = [
+  { id: "inox",    label: "Brushed stainless", tint: 0, price: 65, color: "#c9cdd2", rough: 0.32, sw: "linear-gradient(135deg,#eef0f2,#9da3aa 55%,#d9dde1)" },
+  { id: "gun",     label: "Gunmetal",          tint: 2, price: 75, color: "#585e66", rough: 0.30, sw: "linear-gradient(135deg,#9097a0,#454a51 60%,#6f757d)" },
+  { id: "black",   label: "Black PVD",         tint: 3, price: 75, color: "#1c1d20", rough: 0.38, sw: "linear-gradient(135deg,#4a4d52,#111214 60%,#2b2d31)" },
+  { id: "gold",    label: "Gold PVD",          tint: 1, price: 85, color: "#d9b46a", rough: 0.24, sw: "linear-gradient(135deg,#f4dc9c,#b88a3c 55%,#e7c77e)" },
+  { id: "rainbow", label: "Oil slick",         tint: 4, price: 95, color: "#b9bec6", rough: 0.18, iri: true, sw: "conic-gradient(from 30deg,#c56bd6,#5aa7e8,#5fd3a5,#e5d36a,#e47d5a,#c56bd6)" },
+];
+window.currentFinish = FINISHES[0];
+
+/* Liquid metal: vanilla port of the freedesignmd LiquidMetal shader (shadcn registry item). */
+const FRAG = `
+uniform vec2 uRes; uniform float uTime; uniform float uDist; uniform float uScale;
+uniform vec3 uPtr; uniform vec4 uRip[4]; uniform float uTint; uniform float uDpr;
+vec2 hash2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return -1. + 2. * fract(sin(p) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
+  return mix(mix(dot(hash2(i), f), dot(hash2(i + vec2(1, 0)), f - vec2(1, 0)), u.x),
+             mix(dot(hash2(i + vec2(0, 1)), f - vec2(0, 1)), dot(hash2(i + vec2(1, 1)), f - vec2(1, 1)), u.x), u.y); }
+float height(vec2 p, vec2 px){
+  float t = uTime * .11;
+  vec2 w = vec2(noise(p * .7 + vec2(t, -t * .7)) + .5 * noise(p * 1.4 - t),
+                noise(p * .7 + vec2(-t * .8, t) + 5.2) + .5 * noise(p * 1.4 + t + 3.1));
+  vec2 q = p + uDist * 1.1 * w;
+  float h = noise(q * .9 + t * .4) + .4 * noise(q * 1.9 - t * .3) + .14 * noise(q * 4.1 + t * .2);
+  h += .45 * sin(q.x * .9 + q.y * .45 + h * 2.2 + t * 2.);
+  vec2 dp = (px - uPtr.xy) / uDpr;
+  h += uPtr.z * .9 * exp(-dot(dp, dp) / 9000.);
+  for (int i = 0; i < 4; i++) { vec4 r = uRip[i]; if (r.w <= 0.) continue;
+    float x = length(px - r.xy) / uDpr - r.z * 420.;
+    h += r.w * sin(x * .06) * exp(-x * x / 5200.) * exp(-r.z * 1.4); }
+  return h;
+}
+vec3 studio(vec3 r){
+  float el = r.y; float az = atan(r.x, r.z);
+  vec3 sky = mix(vec3(.3, .31, .34), vec3(.92, .93, .96), smoothstep(0., .7, el + .3 * abs(az)));
+  vec3 floorC = mix(vec3(.02, .021, .025), vec3(.14, .13, .12), smoothstep(-1., -.3, el));
+  vec3 c = mix(floorC, sky, smoothstep(-.12, -.06, el));
+  c += vec3(1.) * .7 * exp(-pow((el + .04) / .03, 2.));
+  float b1 = smoothstep(.08, 0., abs(az + .55) - .2) * smoothstep(.06, 0., abs(el - .35) - .22);
+  float b2 = smoothstep(.04, 0., abs(az - .62) - .07) * smoothstep(.05, 0., abs(el - .18) - .3);
+  float b3 = smoothstep(.15, 0., abs(el - .9) - .05);
+  c += vec3(1.5) * b1 + vec3(1.2) * b2 + vec3(.7) * b3;
+  c *= 1. - .85 * smoothstep(.06, 0., abs(az - .3) - .05) * smoothstep(-.05, .1, el);
+  c *= 1. - .6 * smoothstep(.06, 0., abs(az + 1.25) - .1) * smoothstep(-.05, .1, el);
+  return c;
+}
+vec3 tintOf(float k, out float black){ black = 0.;
+  if (k < .5) return vec3(.96, .965, .975);
+  if (k < 1.5) return vec3(1., .78, .42);
+  if (k < 2.5) return vec3(.78, .8, .84);
+  if (k < 3.5) { black = 1.; return vec3(.55, .56, .6); }
+  return vec3(.95); }
+void main(){
+  vec2 px = gl_FragCoord.xy; float m = min(uRes.x, uRes.y);
+  vec2 p = (px - .5 * uRes) / m * 1.7 / uScale; float e = 1.5 / m;
+  float h = height(p, px);
+  float hx = height(p + vec2(e, 0.), px + vec2(1.5, 0.));
+  float hy = height(p + vec2(0., e), px + vec2(0., 1.5));
+  vec3 n = normalize(vec3(-(hx - h) / e, -(hy - h) / e, 1.) * vec3(.26, .26, 1.));
+  vec2 sp = (px / uRes - .5);
+  vec3 v = normalize(vec3(sp.x * .35, sp.y * .35 + .1, -1.));
+  vec3 env = studio(reflect(v, n));
+  float black; vec3 tint = tintOf(uTint, black);
+  float cosT = clamp(dot(n, -v), 0., 1.); float fres = pow(1. - cosT, 5.);
+  vec3 F = mix(tint, vec3(1.), fres); vec3 col = env * F;
+  if (black > .5) col = pow(env, vec3(1.7)) * .55 * F + .02;
+  if (uTint > 3.5) { float film = h * .55 + cosT * 1.2 + uTime * .03;
+    vec3 iri = .62 + .38 * cos(6.2831 * (film + vec3(0., .33, .67)));
+    float lum = dot(col, vec3(.333));
+    col *= mix(vec3(1.), iri * 1.12, .42 * smoothstep(.05, .5, lum) * (1. - .5 * smoothstep(.9, 1.4, lum))); }
+  if (uTint > .5 && uTint < 1.5) col += vec3(.06, .03, 0.) * fres;
+  col = col / (1. + col * .28) * 1.18;
+  col *= 1. - .32 * dot(sp, sp);
+  gl_FragColor = vec4(col, 1.);
+}`;
+
+function createStage(canvas, frag) {
+  const attrs = { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" };
+  let gl = canvas.getContext("webgl2", attrs);
+  const gl2 = !!gl;
+  if (!gl) gl = canvas.getContext("webgl", attrs) || canvas.getContext("experimental-webgl", attrs);
+  if (!gl) return null;
+  const head = gl2 ? "#version 300 es\n" : "";
+  const vs = head + (gl2 ? "#define attribute in\n" : "") + "attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}";
+  const fs = head + "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" +
+    (gl2 ? "#define gl_FragColor fdOut\nout vec4 fdOut;\n" : "") + frag;
+  const make = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn("[liquid-metal]", gl.getShaderInfoLog(s)); return null; }
+    return s;
+  };
+  const v = make(gl.VERTEX_SHADER, vs), f = make(gl.FRAGMENT_SHADER, fs), prog = gl.createProgram();
+  if (!v || !f) return null;
+  gl.attachShader(prog, v); gl.attachShader(prog, f);
+  gl.bindAttribLocation(prog, 0, "aP"); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = {};
+  for (const mm of frag.matchAll(/uniform\s+\w+\s+(\w+)/g)) u[mm[1]] = gl.getUniformLocation(prog, mm[1]);
+  // uniforms declared several per line
+  for (const name of ["uRes","uTime","uDist","uScale","uPtr","uRip","uTint","uDpr"]) u[name] = gl.getUniformLocation(prog, name);
+  return { gl, u, w: 1, h: 1, dpr: 1 };
+}
+
+function mountLiquidMetal(root, canvas, opts = {}) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const S = { t: 0, tint: opts.tint ?? 0, speed: opts.speed ?? 1, dist: opts.distortion ?? 1, scale: opts.scale ?? 1,
+    ptr: { x: 0, y: 0, tx: 0, ty: 0, s: 0, ts: 0 }, rip: [] };
+  let stage = null, raf = 0, last = 0, visible = true;
+
+  const frame = dt => {
+    const { gl, u } = stage;
+    if (!reduced) S.t += dt * S.speed;
+    const pt = S.ptr, k = reduced ? 1 : 1 - Math.exp(-dt * 6);
+    pt.x += (pt.tx - pt.x) * k; pt.y += (pt.ty - pt.y) * k;
+    pt.s += (pt.ts - pt.s) * (1 - Math.exp(-dt * 3));
+    S.rip = S.rip.filter(r => (r.age += dt) < 2.6);
+    const rip = new Float32Array(16);
+    S.rip.slice(-4).forEach((r, i) => rip.set([r.x * stage.dpr, stage.h - r.y * stage.dpr, r.age, r.amp], i * 4));
+    gl.uniform2f(u.uRes, stage.w, stage.h);
+    gl.uniform1f(u.uTime, S.t + 7);
+    gl.uniform1f(u.uDist, S.dist);
+    gl.uniform1f(u.uScale, S.scale);
+    gl.uniform3f(u.uPtr, pt.x * stage.dpr, stage.h - pt.y * stage.dpr, pt.s);
+    gl.uniform4fv(u.uRip, rip);
+    gl.uniform1f(u.uTint, S.tint);
+    gl.uniform1f(u.uDpr, stage.dpr);
+  };
+  const loop = now => {
+    raf = 0;
+    if (!stage) return;
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+    last = now;
+    frame(dt);
+    stage.gl.drawArrays(stage.gl.TRIANGLES, 0, 3);
+    if (!reduced && visible && !document.hidden) raf = requestAnimationFrame(loop);
+    else last = 0;
+  };
+  const request = () => { if (!raf && stage) raf = requestAnimationFrame(loop); };
+  const resize = () => {
+    if (!stage) return;
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, opts.quality ?? 1.5);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    Object.assign(stage, { w, h, dpr });
+    stage.gl.viewport(0, 0, w, h);
+    request();
+  };
+  const init = () => {
+    stage = createStage(canvas, FRAG);
+    if (!stage) { canvas.hidden = true; root.querySelector(".fallback").hidden = false; return; }
+    resize();
+  };
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; stage = null; });
+  canvas.addEventListener("webglcontextrestored", init);
+  document.addEventListener("visibilitychange", () => !document.hidden && request());
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) request(); }).observe(canvas);
+  init();
+
+  if (!reduced && opts.interactive !== false) {
+    let lastX = 0, lastY = 0, travel = 0;
+    const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    root.addEventListener("pointermove", e => {
+      const [x, y] = local(e), pt = S.ptr;
+      if (pt.ts === 0) { pt.x = x; pt.y = y; lastX = x; lastY = y; }
+      pt.tx = x; pt.ty = y; pt.ts = 1;
+      travel += Math.hypot(x - lastX, y - lastY); lastX = x; lastY = y;
+      if (travel > 260) { travel = 0; S.rip.push({ x, y, age: 0, amp: 0.22 }); }
+    });
+    root.addEventListener("pointerdown", e => { const [x, y] = local(e); S.rip.push({ x, y, age: 0, amp: 0.6 }); });
+    root.addEventListener("pointerleave", () => { S.ptr.ts = 0; });
+  }
+  return {
+    setTint(k) { S.tint = k; request(); },
+    pour(x, y) { if (!reduced && opts.interactive !== false) S.rip.push({ x, y, age: 0, amp: 0.7 }); request(); },
+  };
+}
+
+const hero = document.getElementById("hero"), metalCanvas = document.getElementById("metal");
+const narrow = matchMedia("(max-width: 720px)").matches;
+const metal = mountLiquidMetal(hero, metalCanvas, { scale: narrow ? 1.25 : 1.7, distortion: 0.75, speed: 0.85, quality: narrow ? 1 : 1.5 });
+
+// The hero shows the metal at full strength; scrolling fades it to 10% over about half the hero height.
+const FLOOR = 0.10;
+let fadeQueued = false;
+function fadeMetal() {
+  fadeQueued = false;
+  const p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.55)));
+  const eased = p * p * (3 - 2 * p);
+  metalCanvas.style.opacity = (1 - (1 - FLOOR) * eased).toFixed(3);
+}
+addEventListener("scroll", fadeMetal, { passive: true });
+addEventListener("resize", fadeMetal);
+fadeMetal();
+
+// Finish chips: recolour the surface, pour a ripple from the chip, tell the 3D model.
+const chips = document.getElementById("chips"), finishName = document.getElementById("finish-name");
+FINISHES.forEach((f, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.id = "chip-" + f.id;
+  b.setAttribute("role", "radio"); b.setAttribute("aria-label", f.label);
+  b.setAttribute("aria-checked", String(i === 0)); b.tabIndex = i === 0 ? 0 : -1;
+  b.style.setProperty("--sw", f.sw);
+  b.addEventListener("click", () => pick(i));
+  b.addEventListener("keydown", e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const n = (i + d + FINISHES.length) % FINISHES.length;
+    document.getElementById("chip-" + FINISHES[n].id).focus(); pick(n);
+  });
+  chips.append(b);
+});
+function pick(i) {
+  const f = FINISHES[i];
+  window.currentFinish = f;
+  [...chips.children].forEach((c, k) => { c.setAttribute("aria-checked", String(k === i)); c.tabIndex = k === i ? 0 : -1; });
+  finishName.textContent = f.label;
+  metal.setTint(f.tint);
+  const cr = chips.children[i].getBoundingClientRect(), hr = metalCanvas.getBoundingClientRect();
+  metal.pour(cr.left + cr.width / 2 - hr.left, cr.top + cr.height / 2 - hr.top);
+  document.getElementById("lite-price").textContent = "€" + f.price;
+  document.getElementById("lite-finish").textContent = f.label + " · incl. VAT";
+  document.dispatchEvent(new CustomEvent("finish", { detail: f }));
+  // the configurator opens on the same finish
+  document.querySelectorAll('a[href^="configurator.html"]').forEach(a => a.setAttribute("href", "configurator.html#" + f.id));
+}
+
+// Wordmark fills the hero width exactly.
+const wordmark = document.getElementById("wordmark");
+function fitWordmark() {
+  wordmark.style.fontSize = "";
+  const avail = wordmark.clientWidth, used = document.getElementById("wordmark-text").getBoundingClientRect().width;
+  const size = parseFloat(getComputedStyle(wordmark).fontSize);
+  // the shifted top half sticks out 0.06em on the right
+  wordmark.style.fontSize = (avail / (used / size + 0.06) * 0.995).toFixed(2) + "px";
+  // Cut through the middle of the capitals: find the baseline and cap height from the font itself.
+  const text = document.getElementById("wordmark-text"), cs = getComputedStyle(text);
+  const fs = parseFloat(cs.fontSize), boxH = text.getBoundingClientRect().height;
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+  const m = ctx.measureText("KVERN");
+  const asc = m.fontBoundingBoxAscent ?? fs * 0.9, desc = m.fontBoundingBoxDescent ?? fs * 0.25;
+  const baseline = (boxH - (asc + desc)) / 2 + asc;
+  const mid = baseline - m.actualBoundingBoxAscent / 2, gap = fs * 0.025;
+  wordmark.style.setProperty("--split-top", ((mid - gap) / boxH * 100).toFixed(2) + "%");
+  wordmark.style.setProperty("--split-bottom", ((mid + gap) / boxH * 100).toFixed(2) + "%");
+}
+document.fonts.ready.then(fitWordmark);
+addEventListener("resize", fitWordmark);
+
+// Mobile menu.
+const menuBtn = document.getElementById("menu-btn"), drawer = document.getElementById("drawer");
+menuBtn.addEventListener("click", () => {
+  const open = menuBtn.getAttribute("aria-expanded") !== "true";
+  menuBtn.setAttribute("aria-expanded", String(open)); drawer.hidden = !open;
+});
+drawer.addEventListener("click", e => { if (e.target.closest("a")) { drawer.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); } });
+
+// Launch list (demo, sends nothing).
+document.getElementById("signup").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = document.getElementById("email"), status = document.getElementById("signup-status");
+  if (!email.value || !email.checkValidity()) { status.textContent = "Enter an email address like name@example.com."; email.focus(); return; }
+  status.textContent = "You're on the list. (Demo: nothing was sent.)";
+  email.value = "";
+});
+</script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const canvas = document.getElementById("lite3d"), loading = document.getElementById("loading");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.03).texture;
+const camera = new THREE.PerspectiveCamera(28, 1, 0.01, 100);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
+controls.minPolarAngle = Math.PI * 0.18; controls.maxPolarAngle = Math.PI * 0.62;
+controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 1.4;
+canvas.style.touchAction = "pan-y";   // vertical swipes still scroll the page on phones
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3f46, 0.4));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(2.5, 5, 3); scene.add(key);
+
+// Lathe brushing: concentric streaks, read through a radial UV (u = radius).
+function brushTexture() {
+  const w = 2048, c = document.createElement("canvas"); c.width = w; c.height = 4;
+  const g = c.getContext("2d"); let v = 0.5;
+  for (let x = 0; x < w; x++) {
+    v += (Math.random() - 0.5) * 0.18; v = Math.min(0.85, Math.max(0.15, v * 0.97 + 0.015));
+    const l = Math.round(255 * Math.min(1, Math.max(0, v + (Math.random() < 0.06 ? (Math.random() - 0.5) * 0.5 : 0))));
+    g.fillStyle = `rgb(${l},${l},${l})`; g.fillRect(x, 0, 1, 4);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1); return t;
+}
+const brush = brushTexture();
+function radialUV(mesh, cx, cz, rMax, y0, h) {
+  const pos = mesh.geometry.attributes.position, p = new THREE.Vector3(), uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+    uv[2 * i] = Math.hypot(p.x - cx, p.z - cz) / rMax; uv[2 * i + 1] = (p.y - y0) / h;
+  }
+  mesh.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+}
+const steel = (color, rough) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: rough,
+  roughnessMap: brush, bumpMap: brush, bumpScale: 0.4, envMapIntensity: 0.8,
+  iridescenceIOR: 1.9, iridescenceThicknessRange: [180, 720] });
+const shellMat = steel(window.currentFinish.color, window.currentFinish.rough);
+const plateMat = steel("#d4d8dc", 0.14);
+let targetY = 0.17;
+
+// The GLB ships as base64 text (artifact hosting does not serve .glb files).
+fetch("gnd_lite.glb.txt").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(b64 => Uint8Array.from(atob(b64.trim()), c => c.charCodeAt(0)).buffer)
+  .then(buf => new Promise((ok, fail) => new GLTFLoader().parse(buf, "", ok, fail)))
+  .then(gltf => {
+    const root = gltf.scene;
+    root.traverse(o => { if (o.name === "GND") o.quaternion.identity(); });
+    root.updateMatrixWorld(true);
+    const parts = []; root.traverse(o => { if (/^part\d+$/.test(o.name)) parts.push(o); });
+    // The STEP is an exploded view: lid parts above the middle, base parts below. Close the gap.
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
+    const info = parts.map(o => ({ o, b: new THREE.Box3().setFromObject(o) }));
+    const top = info.filter(i => i.b.getCenter(new THREE.Vector3()).y > centre.y), bottom = info.filter(i => !top.includes(i));
+    const widest = list => list.reduce((a, b) => (b.b.max.x - b.b.min.x > a.b.max.x - a.b.min.x ? b : a));
+    const shells = [widest(top).o, widest(bottom).o];
+    const gap = Math.min(...top.map(i => i.b.min.y)) - Math.max(...bottom.map(i => i.b.max.y));
+    for (const { o } of info) {
+      const mat = shells.includes(o) ? shellMat : plateMat;
+      o.traverse(m => { if (!m.isMesh) return; radialUV(m, centre.x, centre.z, Math.max(size.x, size.z) / 2, box.min.y, size.y); m.material = mat; });
+    }
+    const model = new THREE.Group(), base = new THREE.Group(), lid = new THREE.Group();
+    for (const i of bottom) base.attach(i.o);
+    for (const i of top) lid.attach(i.o);
+    lid.position.y -= gap;
+    model.add(base, lid);
+    const s = 2 / Math.max(size.x, size.z);
+    model.scale.setScalar(s);
+    model.position.set(-centre.x * s, -box.min.y * s, -centre.z * s);
+    scene.add(model);
+    targetY = (size.y - gap) * s / 2;
+    controls.target.set(0, targetY, 0);
+    camera.position.set(2.4, 2.4 + targetY, 3.1);
+    controls.update();
+    loading.hidden = true;
+  })
+  .catch(err => { loading.textContent = "The 3D model could not load."; console.error(err); });
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas);
+
+// Finish changes ease over ~500 ms.
+let fromC = new THREE.Color(), toC = new THREE.Color(window.currentFinish.color), fromR = 0.32, toR = 0.32, t0 = 0;
+document.addEventListener("finish", e => {
+  const f = e.detail;
+  fromC.copy(shellMat.color); toC.set(f.color); fromR = shellMat.roughness; toR = f.rough; t0 = performance.now();
+  shellMat.iridescence = f.iri ? 1 : 0;
+});
+
+let visible = true;
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+renderer.setAnimationLoop(() => {
+  if (!visible) return;
+  const k = reduceMotion ? 1 : Math.min(1, (performance.now() - t0) / 500), ease = 1 - Math.pow(1 - k, 3);
+  shellMat.color.copy(fromC).lerp(toC, ease);
+  shellMat.roughness = fromR + (toR - fromR) * ease;
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>

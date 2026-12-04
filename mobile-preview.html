@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* Password page for the published draft. Until the password is entered the page stays blank:
+   the rest of this file is swallowed by a hidden <plaintext> element, so none of it loads or runs. */
+(function () {
+  var FLAG = "kvern-unlocked", HASH = "6161b2838ffa6ce17b84db3b45b4f8437855ecf43e75de2d1ad0008eaae91aa0";
+  try { if (localStorage.getItem(FLAG) === HASH) return; } catch (e) {}
+  document.write('<plaintext hidden style="display:none">');
+  document.addEventListener("DOMContentLoaded", function () {
+    document.title = "Kvern";
+    var css = document.createElement("style");
+    css.textContent =
+      "html,body{margin:0;min-height:100%;background:#0a0b0d;color:#eceef1}" +
+      "body{min-height:100vh;display:grid;place-items:center;font:400 15px/1.5 'Segoe UI',system-ui,sans-serif}" +
+      ".gate{display:grid;grid-template-columns:1fr auto;gap:8px;width:min(280px,calc(100vw - 48px))}" +
+      ".gate input{height:48px;box-sizing:border-box;border-radius:999px;border:1px solid #262a31;background:#121419;color:#eceef1;" +
+        "padding:0 20px;font:500 18px/1 ui-monospace,Consolas,monospace;letter-spacing:.3em;min-width:0}" +
+      ".gate input::placeholder{color:#5b616b;letter-spacing:.14em;font-size:12px;text-transform:uppercase}" +
+      ".gate input:focus,.gate button:focus-visible{outline:2px solid #b8c4d2;outline-offset:3px}" +
+      ".gate button{width:48px;height:48px;border-radius:50%;border:0;background:#eceef1;color:#0a0b0d;font:600 18px/1 system-ui,sans-serif;cursor:pointer}" +
+      ".gate button:hover{background:#b8c4d2}" +
+      ".gate p{grid-column:1/-1;margin:4px 0 0;min-height:1.5em;text-align:center;font:400 12px/1.5 ui-monospace,Consolas,monospace;color:#e8a0a0}";
+    document.head.appendChild(css);
+    var form = document.createElement("form");
+    form.className = "gate";
+    form.setAttribute("autocomplete", "off");
+    form.innerHTML = '<input type="password" inputmode="numeric" autocomplete="current-password" placeholder="Password" aria-label="Password" required>' +
+      '<button type="submit" aria-label="Enter">&rarr;</button><p role="alert"></p>';
+    document.body.insertBefore(form, document.body.firstChild);
+    var pw = form.querySelector("input"), msg = form.querySelector("p");
+    pw.focus();
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw.value)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        if (hex === HASH) { try { localStorage.setItem(FLAG, HASH); } catch (e) {} location.reload(); }
+        else { msg.textContent = "Wrong password"; pw.select(); }
+      });
+    });
+  });
+})();
+</script>
+<meta name="robots" content="noindex, nofollow">
+<title>Kvern mobile preview</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #1a1c20; color: #c2c7ce; font: 500 12px/1.4 ui-monospace, Consolas, monospace;
+    letter-spacing: .12em; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start; padding: 28px 16px; box-sizing: border-box; }
+  figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
+  .phone { width: 390px; height: 844px; border: 12px solid #050506; border-radius: 52px; overflow: hidden; background: #0a0b0d;
+    box-shadow: 0 0 0 1px #3a3e45, 0 30px 80px rgba(0, 0, 0, .55); position: relative; }
+  .phone::before { content: ""; position: absolute; top: 10px; left: 50%; width: 110px; height: 30px; margin-left: -55px; border-radius: 20px; background: #050506; z-index: 2; pointer-events: none; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #0a0b0d; }
+  @media (max-width: 460px) { .phone { width: 100%; max-width: 390px; } }
+</style>
+<figure>
+  <div class="phone"><iframe src="index.html" title="Kvern homepage on a phone"></iframe></div>
+  <figcaption>Domača stran</figcaption>
+</figure>
+<figure>
+  <div class="phone"><iframe src="configurator.html" title="Kvern Levis configurator on a phone"></iframe></div>
+  <figcaption>Konfigurator</figcaption>
+</figure>
